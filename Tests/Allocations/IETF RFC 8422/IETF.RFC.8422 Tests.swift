@@ -4,25 +4,23 @@
     import Testing
 
     extension Allocations {
-        typealias RFC = IETF.RFC.`8422`
-
         static let point: [Byte] = [Byte(0x04), Byte(0x01), Byte(0x02)]
         static let clientRandom = try? IETF.RFC.`5246`.Random(Array(repeating: Byte(1), count: 32))
         static let serverRandom = try? IETF.RFC.`5246`.Random(Array(repeating: Byte(2), count: 32))
-        static let params = try? RFC.ServerECDHParams(namedCurve: .secp256r1, point: Self.point)
+        static let params = try? IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point)
         static let signed = try? IETF.RFC.`5246`.DigitallySigned(
             algorithm: .ecdsaSecp256r1Sha256,
             signature: [Byte(0xAA)]
         )
-        static let clientKeyExchange = try? RFC.Handshake.ClientKeyExchange(point: Self.point)
+        static let clientKeyExchange = try? IETF.RFC.`8422`.Handshake.ClientKeyExchange(point: Self.point)
         static let serverKeyExchange = Self.params.flatMap { params in
-            Self.signed.map { RFC.Handshake.ServerKeyExchange(params: params, signed: $0) }
+            Self.signed.map { IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: params, signed: $0) }
         }
 
         @Test
         func `ServerECDHParams.init(namedCurve:point:) keeps the point it is given`() {
             Self.record("IETF.RFC.`8422`.ServerECDHParams.init(namedCurve:point:)", expected: 0) {
-                Benchmark.consume(try? RFC.ServerECDHParams(namedCurve: .secp256r1, point: Self.point))
+                Benchmark.consume(try? IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point))
             }
         }
 
@@ -32,7 +30,7 @@
             Self.record("IETF.RFC.`8422`.ServerECDHParams.serialize(_:into:)", expected: 1) {
                 guard let params = Self.params else { return }
                 var buffer: [Byte] = []
-                RFC.ServerECDHParams.serialize(params, into: &buffer)
+                IETF.RFC.`8422`.ServerECDHParams.serialize(params, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -41,7 +39,7 @@
         func `ServerKeyExchange.init(params:signed:) keeps its parts`() {
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.init(params:signed:)", expected: 0) {
                 guard let params = Self.params, let signed = Self.signed else { return }
-                Benchmark.consume(RFC.Handshake.ServerKeyExchange(params: params, signed: signed))
+                Benchmark.consume(IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: params, signed: signed))
             }
         }
 
@@ -51,7 +49,7 @@
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.serialize(_:into:)", expected: 2) {
                 guard let message = Self.serverKeyExchange else { return }
                 var buffer: [Byte] = []
-                RFC.Handshake.ServerKeyExchange.serialize(message, into: &buffer)
+                IETF.RFC.`8422`.Handshake.ServerKeyExchange.serialize(message, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -66,7 +64,7 @@
                 guard let client = Self.clientRandom, let server = Self.serverRandom, let params = Self.params
                 else { return }
                 Benchmark.consume(
-                    RFC.Handshake.ServerKeyExchange.signedContent(
+                    IETF.RFC.`8422`.Handshake.ServerKeyExchange.signedContent(
                         clientRandom: client,
                         serverRandom: server,
                         params: params
@@ -104,7 +102,7 @@
             Self.record("IETF.RFC.`8422`.Handshake.ClientKeyExchange.serialize(_:into:)", expected: 1) {
                 guard let message = Self.clientKeyExchange else { return }
                 var buffer: [Byte] = []
-                RFC.Handshake.ClientKeyExchange.serialize(message, into: &buffer)
+                IETF.RFC.`8422`.Handshake.ClientKeyExchange.serialize(message, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -122,7 +120,7 @@
         func `PointFormats.extensionData frames the list`() {
             // CEILING: the extension keeps the list's bytes.
             Self.record("IETF.RFC.`8422`.PointFormats.extensionData", expected: 1) {
-                Benchmark.consume(try? RFC.PointFormats.uncompressed.extensionData)
+                Benchmark.consume(try? IETF.RFC.`8422`.PointFormats.uncompressed.extensionData)
             }
         }
     }
