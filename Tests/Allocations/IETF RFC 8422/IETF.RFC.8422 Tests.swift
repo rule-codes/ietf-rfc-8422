@@ -5,22 +5,54 @@
 
     extension Allocations {
         static let point: [Byte] = [Byte(0x04), Byte(0x01), Byte(0x02)]
-        static let clientRandom = try? IETF.RFC.`5246`.Random(Array(repeating: Byte(1), count: 32))
-        static let serverRandom = try? IETF.RFC.`5246`.Random(Array(repeating: Byte(2), count: 32))
-        static let params = try? IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point)
-        static let signed = try? IETF.RFC.`5246`.DigitallySigned(
-            algorithm: .ecdsaSecp256r1Sha256,
-            signature: [Byte(0xAA)]
-        )
-        static let clientKeyExchange = try? IETF.RFC.`8422`.Handshake.ClientKeyExchange(point: Self.point)
-        static let serverKeyExchange = Self.params.flatMap { params in
-            Self.signed.map { IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: params, signed: $0) }
-        }
+        static let clientRandom: IETF.RFC.`5246`.Random = {
+            do throws(IETF.RFC.`5246`.Random.Error) {
+                return try IETF.RFC.`5246`.Random(Array(repeating: Byte(1), count: 32))
+            } catch {
+                preconditionFailure("32 bytes make a random: \(error)")
+            }
+        }()
+        static let serverRandom: IETF.RFC.`5246`.Random = {
+            do throws(IETF.RFC.`5246`.Random.Error) {
+                return try IETF.RFC.`5246`.Random(Array(repeating: Byte(2), count: 32))
+            } catch {
+                preconditionFailure("32 bytes make a random: \(error)")
+            }
+        }()
+        static let params: IETF.RFC.`8422`.ServerECDHParams = {
+            do throws(IETF.RFC.`8422`.ServerECDHParams.Error) {
+                return try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point)
+            } catch {
+                preconditionFailure("a point of 3 bytes makes parameters: \(error)")
+            }
+        }()
+        static let signed: IETF.RFC.`5246`.DigitallySigned = {
+            do throws(IETF.RFC.`5246`.DigitallySigned.Error) {
+                return try IETF.RFC.`5246`.DigitallySigned(
+                    algorithm: .ecdsaSecp256r1Sha256,
+                    signature: [Byte(0xAA)]
+                )
+            } catch {
+                preconditionFailure("a signature of 1 byte is kept: \(error)")
+            }
+        }()
+        static let clientKeyExchange: IETF.RFC.`8422`.Handshake.ClientKeyExchange = {
+            do throws(IETF.RFC.`8422`.Handshake.ClientKeyExchange.Error) {
+                return try IETF.RFC.`8422`.Handshake.ClientKeyExchange(point: Self.point)
+            } catch {
+                preconditionFailure("a point of 3 bytes makes a key exchange: \(error)")
+            }
+        }()
+        static let serverKeyExchange = IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: Self.params, signed: Self.signed)
 
         @Test
         func `ServerECDHParams.init(namedCurve:point:) keeps the point it is given`() {
             Self.record("IETF.RFC.`8422`.ServerECDHParams.init(namedCurve:point:)", expected: 0) {
-                Benchmark.consume(try? IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point))
+                do throws(IETF.RFC.`8422`.ServerECDHParams.Error) {
+                    Benchmark.consume(try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .secp256r1, point: Self.point))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -28,9 +60,8 @@
         func `ServerECDHParams.serialize(_:into:) writes into the buffer`() {
             // CEILING: the empty buffer makes its storage.
             Self.record("IETF.RFC.`8422`.ServerECDHParams.serialize(_:into:)", expected: 1) {
-                guard let params = Self.params else { return }
                 var buffer: [Byte] = []
-                IETF.RFC.`8422`.ServerECDHParams.serialize(params, into: &buffer)
+                IETF.RFC.`8422`.ServerECDHParams.serialize(Self.params, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -38,8 +69,7 @@
         @Test
         func `ServerKeyExchange.init(params:signed:) keeps its parts`() {
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.init(params:signed:)", expected: 0) {
-                guard let params = Self.params, let signed = Self.signed else { return }
-                Benchmark.consume(IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: params, signed: signed))
+                Benchmark.consume(IETF.RFC.`8422`.Handshake.ServerKeyExchange(params: Self.params, signed: Self.signed))
             }
         }
 
@@ -47,9 +77,8 @@
         func `ServerKeyExchange.serialize(_:into:) writes into the buffer`() {
             // CEILING: the empty buffer makes its storage and grows once for the signature.
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.serialize(_:into:)", expected: 2) {
-                guard let message = Self.serverKeyExchange else { return }
                 var buffer: [Byte] = []
-                IETF.RFC.`8422`.Handshake.ServerKeyExchange.serialize(message, into: &buffer)
+                IETF.RFC.`8422`.Handshake.ServerKeyExchange.serialize(Self.serverKeyExchange, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -61,13 +90,11 @@
                 "IETF.RFC.`8422`.Handshake.ServerKeyExchange.signedContent(clientRandom:serverRandom:params:)",
                 expected: 1
             ) {
-                guard let client = Self.clientRandom, let server = Self.serverRandom, let params = Self.params
-                else { return }
                 Benchmark.consume(
                     IETF.RFC.`8422`.Handshake.ServerKeyExchange.signedContent(
-                        clientRandom: client,
-                        serverRandom: server,
-                        params: params
+                        clientRandom: Self.clientRandom,
+                        serverRandom: Self.serverRandom,
+                        params: Self.params
                     )
                 )
             }
@@ -80,10 +107,7 @@
                 "IETF.RFC.`8422`.Handshake.ServerKeyExchange.signedContent(clientRandom:serverRandom:)",
                 expected: 1
             ) {
-                guard let client = Self.clientRandom, let server = Self.serverRandom,
-                    let message = Self.serverKeyExchange
-                else { return }
-                Benchmark.consume(message.signedContent(clientRandom: client, serverRandom: server))
+                Benchmark.consume(Self.serverKeyExchange.signedContent(clientRandom: Self.clientRandom, serverRandom: Self.serverRandom))
             }
         }
 
@@ -91,8 +115,11 @@
         func `ServerKeyExchange.message frames the body`() {
             // CEILING: the message keeps the body's bytes, which grow once for the signature.
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.message", expected: 2) {
-                guard let message = Self.serverKeyExchange else { return }
-                Benchmark.consume(try? message.message)
+                do throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+                    Benchmark.consume(try Self.serverKeyExchange.message)
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -100,9 +127,8 @@
         func `ClientKeyExchange.serialize(_:into:) writes into the buffer`() {
             // CEILING: the empty buffer makes its storage.
             Self.record("IETF.RFC.`8422`.Handshake.ClientKeyExchange.serialize(_:into:)", expected: 1) {
-                guard let message = Self.clientKeyExchange else { return }
                 var buffer: [Byte] = []
-                IETF.RFC.`8422`.Handshake.ClientKeyExchange.serialize(message, into: &buffer)
+                IETF.RFC.`8422`.Handshake.ClientKeyExchange.serialize(Self.clientKeyExchange, into: &buffer)
                 Benchmark.consume(buffer)
             }
         }
@@ -111,8 +137,11 @@
         func `ClientKeyExchange.message frames the body`() {
             // CEILING: the message keeps the body's bytes.
             Self.record("IETF.RFC.`8422`.Handshake.ClientKeyExchange.message", expected: 1) {
-                guard let message = Self.clientKeyExchange else { return }
-                Benchmark.consume(try? message.message)
+                do throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+                    Benchmark.consume(try Self.clientKeyExchange.message)
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 
@@ -120,7 +149,11 @@
         func `PointFormats.extensionData frames the list`() {
             // CEILING: the extension keeps the list's bytes.
             Self.record("IETF.RFC.`8422`.PointFormats.extensionData", expected: 1) {
-                Benchmark.consume(try? IETF.RFC.`8422`.PointFormats.uncompressed.extensionData)
+                do throws(IETF.RFC.`8446`.Extension.Data.Error) {
+                    Benchmark.consume(try IETF.RFC.`8422`.PointFormats.uncompressed.extensionData)
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
     }
