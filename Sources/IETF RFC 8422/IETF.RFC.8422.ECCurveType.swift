@@ -1,7 +1,7 @@
 public import Binary
 
 extension IETF.RFC.`8422` {
-    @frozen public struct ECCurveType: RawRepresentable, Sendable, Hashable {
+    @frozen public struct ECCurveType: RawRepresentable, Hashable {
         public let rawValue: Byte
 
         public init(rawValue: Byte) {

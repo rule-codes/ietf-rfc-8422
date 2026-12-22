@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`8422` {
-    @frozen public struct ServerECDHParams: Sendable, Hashable {
+    @frozen public struct ServerECDHParams: Hashable {
         public let namedCurve: IETF.RFC.`8446`.Extension.NamedGroup
 
         public let point: [Byte]

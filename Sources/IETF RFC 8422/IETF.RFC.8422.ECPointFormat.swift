@@ -1,7 +1,7 @@
 public import Binary
 
 extension IETF.RFC.`8422` {
-    @frozen public struct ECPointFormat: RawRepresentable, Sendable, Hashable {
+    @frozen public struct ECPointFormat: RawRepresentable, Hashable {
         public let rawValue: Byte
 
         public init(rawValue: Byte) {

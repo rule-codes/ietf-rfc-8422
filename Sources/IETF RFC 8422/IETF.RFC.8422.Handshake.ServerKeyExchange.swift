@@ -3,7 +3,7 @@ public import IETF_RFC_5246
 public import IETF_RFC_8446
 
 extension IETF.RFC.`8422`.Handshake {
-    @frozen public struct ServerKeyExchange: Sendable, Hashable {
+    @frozen public struct ServerKeyExchange: Hashable {
         public let params: IETF.RFC.`8422`.ServerECDHParams
 
         public let signed: IETF.RFC.`5246`.DigitallySigned

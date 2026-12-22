@@ -1,5 +1,5 @@
 extension IETF.RFC.`8422`.ServerECDHParams {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case curveType(IETF.RFC.`8422`.ECCurveType)
 
         case pointLength(_ count: Int)
@@ -18,3 +18,5 @@ extension IETF.RFC.`8422`.ServerECDHParams.Error {
         }
     }
 }
+
+extension IETF.RFC.`8422`.ServerECDHParams.Error: Swift.Hashable {}

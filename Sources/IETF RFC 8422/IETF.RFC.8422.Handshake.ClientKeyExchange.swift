@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`8422`.Handshake {
-    @frozen public struct ClientKeyExchange: Sendable, Hashable {
+    @frozen public struct ClientKeyExchange: Hashable {
         public let point: [Byte]
 
         public init(point: [Byte]) throws(Error) {

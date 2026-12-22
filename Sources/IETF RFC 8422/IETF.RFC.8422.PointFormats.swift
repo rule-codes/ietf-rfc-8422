@@ -2,7 +2,7 @@ public import Binary
 public import IETF_RFC_8446
 
 extension IETF.RFC.`8422` {
-    @frozen public struct PointFormats: Sendable, Hashable {
+    @frozen public struct PointFormats: Hashable {
         public let formats: [ECPointFormat]
 
         public init(formats: [ECPointFormat]) throws(Error) {

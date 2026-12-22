@@ -1,5 +1,5 @@
 extension IETF.RFC.`8422`.PointFormats {
-    @frozen public enum Error: Swift.Error, Sendable, Equatable {
+    @frozen public enum Error: Swift.Error, Equatable {
         case count(_ count: Int)
 
         case truncated
@@ -16,3 +16,5 @@ extension IETF.RFC.`8422`.PointFormats.Error {
         }
     }
 }
+
+extension IETF.RFC.`8422`.PointFormats.Error: Swift.Hashable {}

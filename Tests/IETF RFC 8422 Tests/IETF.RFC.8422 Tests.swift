@@ -85,3 +85,25 @@ extension `IETF.RFC.8422 Tests` {
         }
     }
 }
+
+extension `IETF.RFC.8422 Tests` {
+    @Suite(.timeLimit(.minutes(1)))
+    struct `Cut and overlong wire data` {
+        @Test
+        func `A point format list that is cut or followed by more is refused with what is wrong`() {
+            #expect(throws: IETF.RFC.`8422`.PointFormats.Error.truncated) {
+                try IETF.RFC.`8422`.PointFormats(binary: [Byte(2), Byte(0)])
+            }
+            #expect(throws: IETF.RFC.`8422`.PointFormats.Error.trailingData(1)) {
+                try IETF.RFC.`8422`.PointFormats(binary: [Byte(1), Byte(0), Byte(0)])
+            }
+        }
+
+        @Test
+        func `Curve parameters that stop after the curve type are refused as cut`() {
+            #expect(throws: IETF.RFC.`8422`.ServerECDHParams.Error.truncated) {
+                try IETF.RFC.`8422`.ServerECDHParams(binary: [Byte(3)])
+            }
+        }
+    }
+}
