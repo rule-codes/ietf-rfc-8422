@@ -7,3 +7,5 @@ extension IETF.RFC.`8422`.Handshake.ServerKeyExchange {
         case signed(IETF.RFC.`5246`.DigitallySigned.Error)
     }
 }
+
+extension IETF.RFC.`8422`.Handshake.ServerKeyExchange.Error: Swift.Hashable {}
