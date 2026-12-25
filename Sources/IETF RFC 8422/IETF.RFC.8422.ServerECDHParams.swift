@@ -1,13 +1,13 @@
 public import Binary
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`8422` {
     @frozen public struct ServerECDHParams: Hashable {
-        public let namedCurve: IETF.RFC.`8446`.Extension.NamedGroup
+        public let namedCurve: IETF.RFC.`9846`.Extension.NamedGroup
 
         public let point: [Byte]
 
-        public init(namedCurve: IETF.RFC.`8446`.Extension.NamedGroup, point: [Byte]) throws(Error) {
+        public init(namedCurve: IETF.RFC.`9846`.Extension.NamedGroup, point: [Byte]) throws(Error) {
             guard (1...0xFF).contains(point.count) else { throw .pointLength(point.count) }
             self.namedCurve = namedCurve
             self.point = point
@@ -32,7 +32,7 @@ extension IETF.RFC.`8422`.ServerECDHParams {
         } catch {
             throw Error(error)
         }
-        try self.init(namedCurve: IETF.RFC.`8446`.Extension.NamedGroup(rawValue: curve), point: point)
+        try self.init(namedCurve: IETF.RFC.`9846`.Extension.NamedGroup(rawValue: curve), point: point)
     }
 }
 

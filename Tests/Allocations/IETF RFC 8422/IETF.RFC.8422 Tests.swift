@@ -115,7 +115,7 @@
         func `ServerKeyExchange.message frames the body`() {
             // CEILING: the message keeps the body's bytes, which grow once for the signature.
             Self.record("IETF.RFC.`8422`.Handshake.ServerKeyExchange.message", expected: 2) {
-                do throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+                do throws(IETF.RFC.`9846`.Handshake.Message.Error) {
                     Benchmark.consume(try Self.serverKeyExchange.message)
                 } catch {
                     Issue.record(error)
@@ -137,7 +137,7 @@
         func `ClientKeyExchange.message frames the body`() {
             // CEILING: the message keeps the body's bytes.
             Self.record("IETF.RFC.`8422`.Handshake.ClientKeyExchange.message", expected: 1) {
-                do throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+                do throws(IETF.RFC.`9846`.Handshake.Message.Error) {
                     Benchmark.consume(try Self.clientKeyExchange.message)
                 } catch {
                     Issue.record(error)
@@ -149,7 +149,7 @@
         func `PointFormats.extensionData frames the list`() {
             // CEILING: the extension keeps the list's bytes.
             Self.record("IETF.RFC.`8422`.PointFormats.extensionData", expected: 1) {
-                do throws(IETF.RFC.`8446`.Extension.Data.Error) {
+                do throws(IETF.RFC.`9846`.Extension.Data.Error) {
                     Benchmark.consume(try IETF.RFC.`8422`.PointFormats.uncompressed.extensionData)
                 } catch {
                     Issue.record(error)

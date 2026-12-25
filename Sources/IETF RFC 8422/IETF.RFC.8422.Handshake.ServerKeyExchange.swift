@@ -1,6 +1,6 @@
 public import Binary
 public import IETF_RFC_5246
-public import IETF_RFC_8446
+public import IETF_RFC_9846
 
 extension IETF.RFC.`8422`.Handshake {
     @frozen public struct ServerKeyExchange: Hashable {
@@ -16,7 +16,7 @@ extension IETF.RFC.`8422`.Handshake {
 }
 
 extension IETF.RFC.`8422`.Handshake.ServerKeyExchange {
-    public static let handshakeType = IETF.RFC.`8446`.Handshake.MessageType(rawValue: 12)
+    public static let handshakeType = IETF.RFC.`9846`.Handshake.MessageType(rawValue: 12)
 
     public static func signedContent(
         clientRandom: IETF.RFC.`5246`.Random,
@@ -38,8 +38,8 @@ extension IETF.RFC.`8422`.Handshake.ServerKeyExchange {
         Self.signedContent(clientRandom: clientRandom, serverRandom: serverRandom, params: params)
     }
 
-    public var message: IETF.RFC.`8446`.Handshake.Message {
-        get throws(IETF.RFC.`8446`.Handshake.Message.Error) {
+    public var message: IETF.RFC.`9846`.Handshake.Message {
+        get throws(IETF.RFC.`9846`.Handshake.Message.Error) {
             try IETF.RFC.`8422`.Handshake.message(Self.handshakeType, self)
         }
     }
