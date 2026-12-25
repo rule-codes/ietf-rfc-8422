@@ -39,3 +39,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.8422.PointFormats.Error` (enum)
 - `IETF.RFC.8422.ServerECDHParams` (struct)
 - `IETF.RFC.8422.ServerECDHParams.Error` (enum)
+
+## Left out
+
+RFC 9846 replaced RFC 8422 in July 2026. This package stays with RFC 8422 on purpose. RFC 9846 describes the key exchange of TLS 1.3; it does not repeat the ServerKeyExchange and ClientKeyExchange messages or the point formats extension of TLS 1.2, and a client still needs those for a server that speaks only TLS 1.2.
