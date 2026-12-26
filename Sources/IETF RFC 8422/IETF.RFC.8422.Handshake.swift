@@ -2,7 +2,7 @@ internal import Binary
 public import IETF_RFC_9846
 
 extension IETF.RFC.`8422` {
-    @frozen public enum Handshake {}
+    public enum Handshake {}
 }
 
 extension IETF.RFC.`8422`.Handshake {
