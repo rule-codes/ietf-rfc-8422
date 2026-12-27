@@ -105,5 +105,62 @@ extension `IETF.RFC.8422 Tests` {
                 try IETF.RFC.`8422`.ServerECDHParams(binary: [Byte(3)])
             }
         }
+
+        @Test
+        func `Curve parameters cut at any byte are refused as cut, and followed by more as overlong`() throws {
+            let bytes = try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .x25519, point: `IETF.RFC.8422 Tests`.point).bytes
+            for length in 0..<bytes.count {
+                #expect(throws: IETF.RFC.`8422`.ServerECDHParams.Error.truncated) {
+                    try IETF.RFC.`8422`.ServerECDHParams(binary: bytes.prefix(length))
+                }
+            }
+            #expect(throws: IETF.RFC.`8422`.ServerECDHParams.Error.trailingData(2)) {
+                try IETF.RFC.`8422`.ServerECDHParams(binary: bytes + [Byte(0), Byte(0)])
+            }
+        }
+
+        @Test
+        func `A server key exchange with cut parameters is refused with what is wrong with them`() {
+            #expect(throws: IETF.RFC.`8422`.Handshake.ServerKeyExchange.Error.params(.truncated)) {
+                try IETF.RFC.`8422`.Handshake.ServerKeyExchange(binary: [Byte(3), Byte(0x00), Byte(0x1D), Byte(2), Byte(9)])
+            }
+        }
+
+        @Test
+        func `A client key exchange that is cut or followed by more is refused with what is wrong`() {
+            #expect(throws: IETF.RFC.`8422`.Handshake.ClientKeyExchange.Error.truncated) {
+                try IETF.RFC.`8422`.Handshake.ClientKeyExchange(binary: [Byte(2), Byte(9)])
+            }
+            #expect(throws: IETF.RFC.`8422`.Handshake.ClientKeyExchange.Error.trailingData(1)) {
+                try IETF.RFC.`8422`.Handshake.ClientKeyExchange(binary: [Byte(1), Byte(9), Byte(9)])
+            }
+        }
+    }
+}
+
+extension `IETF.RFC.8422 Tests` {
+    @Suite
+    struct `Curve parameters` {
+        @Test
+        func `A point holds 1 to 255 bytes`() throws {
+            let longest = Array(repeating: Byte(7), count: 255)
+            let params = try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .x25519, point: longest)
+            #expect(try IETF.RFC.`8422`.ServerECDHParams(binary: params.bytes) == params)
+            #expect(throws: IETF.RFC.`8422`.ServerECDHParams.Error.pointLength(0)) {
+                try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .x25519, point: [])
+            }
+            #expect(throws: IETF.RFC.`8422`.ServerECDHParams.Error.pointLength(256)) {
+                try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .x25519, point: longest + [Byte(7)])
+            }
+        }
+
+        @Test
+        func `The longest point is signed after both randoms`() throws {
+            let random = try IETF.RFC.`5246`.Random(Array(repeating: Byte(1), count: 32))
+            let params = try IETF.RFC.`8422`.ServerECDHParams(namedCurve: .x25519, point: Array(repeating: Byte(7), count: 255))
+            let content = IETF.RFC.`8422`.Handshake.ServerKeyExchange.signedContent(clientRandom: random, serverRandom: random, params: params)
+            #expect(content == random.bytes + random.bytes + params.bytes)
+            #expect(content.count == 2 * 32 + 4 + 255)
+        }
     }
 }

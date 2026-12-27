@@ -2,26 +2,20 @@ internal import Binary
 
 extension IETF.RFC.`8422`.Wire {
     struct Reader {
-        private let bytes: [Byte]
-
-        private(set) var index: Int
+        private var unread: ArraySlice<Byte>
 
         init(_ bytes: [Byte]) {
-            self.bytes = bytes
-            self.index = 0
+            self.unread = bytes[...]
         }
     }
 }
 
 extension IETF.RFC.`8422`.Wire.Reader {
-    var remaining: Int { bytes.count - index }
-
-    var isAtEnd: Bool { index >= bytes.count }
+    var rest: [Byte] { Array(unread) }
 
     mutating func byte() throws(IETF.RFC.`8422`.Wire.Error) -> UInt8 {
-        guard index < bytes.count else { throw .truncated }
-        defer { index += 1 }
-        return bytes[index].underlying
+        guard let byte = unread.popFirst() else { throw .truncated }
+        return byte.underlying
     }
 
     mutating func uint16() throws(IETF.RFC.`8422`.Wire.Error) -> UInt16 {
@@ -30,23 +24,15 @@ extension IETF.RFC.`8422`.Wire.Reader {
         return (UInt16(hi) << 8) | UInt16(lo)
     }
 
-    mutating func take(_ count: Int) throws(IETF.RFC.`8422`.Wire.Error) -> [Byte] {
-        guard remaining >= count else { throw .truncated }
-        let slice = bytes[index..<index + count]
-        index += count
-        return Array(slice)
-    }
-
     mutating func vector8() throws(IETF.RFC.`8422`.Wire.Error) -> [Byte] {
-        try take(Int(try byte()))
-    }
-
-    mutating func rest() -> [Byte] {
-        defer { index = bytes.count }
-        return Array(bytes[index...])
+        let count = Int(try byte())
+        let vector = unread.prefix(count)
+        guard vector.count == count else { throw .truncated }
+        unread = unread.dropFirst(count)
+        return Array(vector)
     }
 
     func expectEnd() throws(IETF.RFC.`8422`.Wire.Error) {
-        guard isAtEnd else { throw .trailingData(remaining) }
+        guard unread.isEmpty else { throw .trailingData(unread.count) }
     }
 }

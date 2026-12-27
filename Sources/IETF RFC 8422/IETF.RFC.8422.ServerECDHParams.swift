@@ -51,6 +51,10 @@ extension IETF.RFC.`8422`.ServerECDHParams: Binary.Serializable {
     where Bytes.Element == Byte {
         var reader = IETF.RFC.`8422`.Wire.Reader(Array(bytes))
         try self.init(reading: &reader)
-        guard reader.isAtEnd else { throw .trailingData(reader.remaining) }
+        do throws(IETF.RFC.`8422`.Wire.Error) {
+            try reader.expectEnd()
+        } catch {
+            throw Error(error)
+        }
     }
 }

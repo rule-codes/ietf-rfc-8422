@@ -24,7 +24,7 @@ extension IETF.RFC.`8422`.Handshake.ServerKeyExchange {
         params: IETF.RFC.`8422`.ServerECDHParams
     ) -> [Byte] {
         var content: [Byte] = []
-        content.reserveCapacity(2 * IETF.RFC.`5246`.Random.count + 4 + params.point.count)
+        content.reserveCapacity(2 &* IETF.RFC.`5246`.Random.count &+ 4 &+ params.point.count)
         content.append(contentsOf: clientRandom.bytes)
         content.append(contentsOf: serverRandom.bytes)
         params.serialize(into: &content)
@@ -65,7 +65,7 @@ extension IETF.RFC.`8422`.Handshake.ServerKeyExchange: Binary.Serializable {
         }
         let signed: IETF.RFC.`5246`.DigitallySigned
         do throws(IETF.RFC.`5246`.DigitallySigned.Error) {
-            signed = try IETF.RFC.`5246`.DigitallySigned(binary: reader.rest())
+            signed = try IETF.RFC.`5246`.DigitallySigned(binary: reader.rest)
         } catch {
             throw .signed(error)
         }
