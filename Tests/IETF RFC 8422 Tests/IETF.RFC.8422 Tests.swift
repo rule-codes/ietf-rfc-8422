@@ -1,6 +1,7 @@
 import Binary
 import IETF_RFC_5246
 import IETF_RFC_9846
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import IETF_RFC_8422
@@ -87,7 +88,7 @@ extension `IETF.RFC.8422 Tests` {
 }
 
 extension `IETF.RFC.8422 Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Cut and overlong wire data` {
         @Test
         func `A point format list that is cut or followed by more is refused with what is wrong`() {
